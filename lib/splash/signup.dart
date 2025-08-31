@@ -1,6 +1,10 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import 'package:myapp/app_color.dart';
+import 'package:myapp/splash/home/verifybadge.dart';
+import 'package:myapp/splash/loginscreen.dart';
 
 class SignUpPage extends StatelessWidget {
   final TextEditingController emailController = TextEditingController();
@@ -97,7 +101,60 @@ class SignUpPage extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () async {
+                          final email = emailController.text.trim();
+                          final username = usernameController.text.trim();
+                          final password = passwordController.text;
+                          final confirmPassword =
+                              confirmPasswordController.text;
+
+                          if (email.isEmpty ||
+                              username.isEmpty ||
+                              password.isEmpty ||
+                              confirmPassword.isEmpty) {
+                            _showDialog(context, "Please fill in all fields.");
+                            return;
+                          }
+
+                          if (password != confirmPassword) {
+                            _showDialog(context, "Passwords do not match.");
+                            return;
+                          }
+
+                          try {
+                            final response = await http.post(
+                              Uri.parse("http://10.0.2.2:8000/signup"),
+                              headers: {"Content-Type": "application/json"},
+                              body: jsonEncode({
+                                "email": email,
+                                "username": username,
+                                "password": password,
+                                "confirm_password": confirmPassword,
+                              }),
+                            );
+
+                            if (response.statusCode == 200) {
+                              _showDialog(context, "Signup successful!");
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => VerifyBadgePage(),
+                                ),
+                              );
+                            } else {
+                              final body = jsonDecode(response.body);
+                              _showDialog(
+                                context,
+                                body['detail'] ?? 'Signup failed.',
+                              );
+                            }
+                          } catch (e) {
+                            _showDialog(
+                              context,
+                              "Failed to connect to server.",
+                            );
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: brandColor,
                           padding: EdgeInsets.symmetric(
@@ -128,7 +185,10 @@ class SignUpPage extends StatelessWidget {
                         ),
                         TextButton(
                           onPressed: () {
-                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => UnilinkApp()),
+                            );
                           },
                           child: Text(
                             "Login",
@@ -173,6 +233,23 @@ class SignUpPage extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: brandColor, width: 2),
         ),
+      ),
+    );
+  }
+
+  void _showDialog(BuildContext context, String message) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF2C2C2C),
+        title: const Text("Signup", style: TextStyle(color: Colors.white)),
+        content: Text(message, style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            child: const Text("OK", style: TextStyle(color: Colors.blueAccent)),
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+        ],
       ),
     );
   }

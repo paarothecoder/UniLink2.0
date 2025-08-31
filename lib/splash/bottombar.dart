@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/app_color.dart';
+import 'package:myapp/splash/explore/events.dart';
 import 'package:myapp/splash/home/homescreen.dart';
+import 'package:myapp/splash/profile/profile.dart';
+import 'package:myapp/splash/serch/explorepage.dart';
 
 class BottomBarScreen extends StatefulWidget {
   const BottomBarScreen({super.key});
@@ -14,30 +17,15 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
 
   final List<Widget> _pages = [
     HomeScreen(),
-    Center(
-      child: Text(
-        "Search Screen",
-        style: TextStyle(color: Colors.white, fontSize: 24),
-      ),
-    ),
+    ExplorePage(),
     Center(
       child: Text(
         "Add Screen",
         style: TextStyle(color: Colors.white, fontSize: 24),
       ),
     ),
-    Center(
-      child: Text(
-        "Notifications Screen",
-        style: TextStyle(color: Colors.white, fontSize: 24),
-      ),
-    ),
-    Center(
-      child: Text(
-        "Profile Screen",
-        style: TextStyle(color: Colors.white, fontSize: 24),
-      ),
-    ),
+    EventScreen(),
+    ProfilePage(),
   ];
 
   @override
@@ -57,12 +45,9 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
         },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Search"),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Explore"),
           BottomNavigationBarItem(icon: Icon(Icons.add_box), label: "Add"),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.favorite_border),
-            label: "Notifications",
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.star), label: "Events"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
         ],
       ),

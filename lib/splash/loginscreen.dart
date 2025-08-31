@@ -3,8 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:myapp/app_color.dart';
 import 'package:myapp/splash/bottombar.dart';
 import 'package:myapp/splash/signup.dart';
+import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'dart:convert';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(UnilinkApp());
 }
 
@@ -41,8 +45,9 @@ class LoginPage extends StatelessWidget {
 
     // Adjust padding and sizes based on screen size
     final horizontalPadding = screenWidth * 0.07;
-    final logoHeight = screenHeight * 0.1; // responsive logo
+    final logoHeight = screenHeight * 0.1;
     final containerWidth = screenWidth * 0.85;
+    final storage = FlutterSecureStorage();
 
     return Scaffold(
       body: Center(
@@ -122,13 +127,60 @@ class LoginPage extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => BottomBarScreen(),
-                            ),
-                          );
+                        onPressed: () async {
+                          final email = emailController.text.trim();
+                          final password = passwordController.text.trim();
+
+                          if (email.isEmpty || password.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  "Email and password are required",
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+
+                          final url = Uri.parse("http://10.0.2.2:8000/login");
+
+                          try {
+                            final response = await http.post(
+                              url,
+                              headers: {"Content-Type": "application/json"},
+                              body: jsonEncode({
+                                "email": email,
+                                "password": password,
+                              }),
+                            );
+
+                            if (response.statusCode == 200) {
+                              final data = jsonDecode(response.body);
+
+                              // Save token securely
+                              await storage.write(
+                                key: "token",
+                                value: data["token"],
+                              );
+
+                              // Navigate to HomeScreen
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => BottomBarScreen(),
+                                ),
+                              );
+                            } else {
+                              final error = jsonDecode(response.body)["detail"];
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text("Login failed: $error")),
+                              );
+                            }
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text("Error: $e")),
+                            );
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: brandColor,

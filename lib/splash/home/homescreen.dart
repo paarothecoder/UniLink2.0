@@ -1,129 +1,132 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/app_color.dart';
+import 'package:myapp/splash/home/ui_helper.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
-  // Dummy data for posts
-  final List<Map<String, String>> posts = const [
-    {"username": "@pratyush", "content": "i love anime and you?"},
-    {"username": "@bob", "content": "Loving the Flutter dark theme 😎"},
-    {"username": "@carla", "content": "What’s your favorite coding snack?"},
-    {"username": "@dave", "content": "Working on a new project, stay tuned!"},
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final List<String> storyImages = [
+    'https://stangum.com/assets/img/founder.jpeg',
+    'https://randomuser.me/api/portraits/men/2.jpg',
+    'https://randomuser.me/api/portraits/women/3.jpg',
+    'https://randomuser.me/api/portraits/men/4.jpg',
+    'https://randomuser.me/api/portraits/women/5.jpg',
+    'https://randomuser.me/api/portraits/men/6.jpg',
+    'https://randomuser.me/api/portraits/women/7.jpg',
+    'https://randomuser.me/api/portraits/men/8.jpg',
+  ];
+
+  final List<Map<String, dynamic>> posts = [
+    {
+      "username": "@Anirban",
+      "userProfile": "https://stangum.com/assets/img/founder.jpeg",
+      "content": '''The Language of Talent
+Expression club – Department of Languages invites all the undergraduate students to participate in Roots & Rhythms – A Language of Talent. This event is the celebration of India’s rich diversity of Languages, traditions, and art forms. Students are encouraged to showcase the essence of their state, region, tradition or cultural heritage through Dance or Singing performances.
+📅   2/9/2025
+📍   Seminar Hall
+⏰  1:45pm onwards''',
+      "isPoll": false,
+      "postImage": "assets/pic/post.jpeg",
+    },
+    {
+      "username": "@harsh",
+      "userProfile": "https://randomuser.me/api/portraits/men/3.jpg",
+      "content": "Where do you all  go for evening meetup?",
+      "isPoll": true,
+      "options": ["Cafe", "Garden", "Stall", "ice cream"],
+    },
+    {
+      "username": "@pratyush",
+      "userProfile": "https://randomuser.me/api/portraits/men/7.jpg",
+      "content": "I love You paaro !",
+      "isPoll": false,
+    },
   ];
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                Icon(Icons.person, color: Colors.white),
-                Icon(Icons.search, color: Colors.white),
-                Icon(Icons.message, color: Colors.white),
-              ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              width < 600 ? 16 : 32,
+              48,
+              width < 600 ? 16 : 32,
+              16,
             ),
-            const SizedBox(height: 24),
-
-            // Stories Section
-            SizedBox(
-              height: 80,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: 8,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (context, index) => CircleAvatar(
-                  radius: 45,
-                  backgroundColor: AppColors.primary,
-                  child: Text(
-                    "S${index + 1}",
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Posts Section
-            ...posts.map((post) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white10,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Top Icons
+                  Row(
                     children: [
-                      // Top row: Avatar, Username, Link Icon
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const CircleAvatar(
-                                radius: 18,
-                                backgroundColor: Colors.white24,
-                                child: Icon(
-                                  Icons.person,
-                                  color: Colors.white,
-                                  size: 18,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                post['username'] ?? '',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Icon(Icons.link, color: AppColors.primary),
-                        ],
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Post content
-                      Text(
-                        post['content'] ?? '',
-                        style: const TextStyle(
+                      const Text(
+                        "UniLink",
+                        style: TextStyle(
                           color: Colors.white,
-                          fontSize: 16,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-
-                      const SizedBox(height: 12),
-
-                      // Like and Comment row
-                      Row(
-                        children: const [
-                          Icon(
-                            Icons.favorite_border,
-                            color: Colors.white70,
-                            size: 20,
-                          ),
-                          SizedBox(width: 20),
-                          Icon(Icons.comment, color: Colors.white70, size: 20),
-                        ],
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () {},
+                        icon: const Icon(Icons.star, color: Colors.white),
+                      ),
+                      IconButton(
+                        onPressed: () {},
+                        icon: const Icon(Icons.message, color: Colors.white),
                       ),
                     ],
                   ),
-                ),
-              );
-            }).toList(),
-          ],
-        ),
+                  const SizedBox(height: 14),
+
+                  // Stories
+                  SizedBox(
+                    height: 90,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: storyImages.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (context, index) => CircleAvatar(
+                        radius: 45,
+                        backgroundColor: AppColors.primary,
+                        backgroundImage: NetworkImage(storyImages[index]),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Posts
+                  ...posts.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final post = entry.value;
+                    return postMaker(
+                      index: index,
+                      username: post["username"],
+                      userProfile: post["userProfile"],
+                      content: post["content"],
+                      isPoll: post["isPoll"] ?? false,
+                      options: post["options"],
+                      postImage: post["postImage"],
+                    );
+                  }),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
